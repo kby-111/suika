@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>前后对比——给 PROCESS.md 截图用</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 24px;
+      background: #f7efdc;
+      font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      color: #2f2a22;
+    }
+    p.tip { font-size: 13px; color: #8c8273; margin: 0 0 16px; max-width: 900px; line-height: 1.7; }
+    #shot { display: block; border-radius: 14px; box-shadow: 0 12px 30px rgba(120,100,60,0.18); }
+  </style>
+</head>
+<body>
+  <p class="tip">
+    这张图是给 <code>PROCESS.md</code> 的「前后对比」用的：上半部分是**第一版的画法**（系统 emoji + 渐变圆），
+    下半部分是现在的手绘矢量。用 Win + Shift + S 截图，分别存成
+    <code>docs/01-第一版-emoji.png</code> 和 <code>docs/02-现在-手绘.png</code>。
+  </p>
+  <canvas id="shot" width="900" height="470"></canvas>
+
+  <script src="../config.js"></script>
+  <script src="../paint.js"></script>
+  <script>
+    (function () {
+      var c = document.getElementById('shot');
+      var dpr = window.devicePixelRatio || 1;
+      var W = 900, H = 470;
+      c.width = W * dpr;
+      c.height = H * dpr;
+      c.style.width = W + 'px';
+      c.style.height = H + 'px';
+
+      var g = c.getContext('2d');
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.fillStyle = '#dcdcdc';
+      g.fillRect(0, 0, W, H);
+
+      // 面包屑：挑五个有代表性的
+      var picks = [0, 2, 4, 6, 9];
+      var labels = ['蓝莓', '橙子', '猕猴桃', '椰子', '整个西瓜'];
+
+      function title(text, y) {
+        g.font = 'bold 22px "PingFang SC","Microsoft YaHei",sans-serif';
+        g.fillStyle = '#2f2a22';
+        g.textAlign = 'left';
+        g.textBaseline = 'alphabetic';
+        g.fillText(text, 40, y);
+      }
+
+      // 第一版的画法：渐变圆 + emoji 居中
+      function oldStyle(level, x, y, r) {
+        var f = FRUITS[level];
+        var grad = g.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
+        grad.addColorStop(0, 'rgba(255,255,255,0.55)');
+        grad.addColorStop(0.4, f.color);
+        grad.addColorStop(1, f.color);
+        g.beginPath();
+        g.arc(x, y, r, 0, Math.PI * 2);
+        g.fillStyle = grad;
+        g.fill();
+        g.lineWidth = 1.5;
+        g.strokeStyle = 'rgba(255,255,255,0.28)';
+        g.stroke();
+        g.font = Math.round(r * 1.25) + 'px "Segoe UI Emoji","Apple Color Emoji",sans-serif';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText(f.emoji, x, y + r * 0.04);
+      }
+
+      // 第一版：深色底
+      g.fillStyle = '#0f121b';
+      g.fillRect(0, 0, W, H / 2);
+      g.font = 'bold 22px "PingFang SC","Microsoft YaHei",sans-serif';
+      g.fillStyle = '#e8ecf6';
+      g.textAlign = 'left';
+      g.textBaseline = 'alphabetic';
+      g.fillText('第一版：系统 emoji + 渐变圆（两个西瓜共用一个 🍉）', 40, 44);
+      g.font = '14px "PingFang SC","Microsoft YaHei",sans-serif';
+      g.fillStyle = '#8b93a8';
+      g.fillText('emojis 由系统字体绘制，不同机器长得不一样', 40, 70);
+
+      for (var i = 0; i < picks.length; i++) {
+        var x = 90 + i * 178;
+        oldStyle(picks[i], x, 160, 42);
+        g.font = '13px "PingFang SC","Microsoft YaHei",sans-serif';
+        g.fillStyle = '#8b93a8';
+        g.textAlign = 'center';
+        g.fillText(labels[i], x, 232);
+      }
+
+      // 现在：手绘
+      g.fillStyle = '#dcdcdc';
+      g.fillRect(0, H / 2, W, H / 2);
+      g.font = 'bold 22px "PingFang SC","Microsoft YaHei",sans-serif';
+      g.fillStyle = '#2f2a22';
+      g.textAlign = 'left';
+      g.fillText('现在：canvas 矢量手绘（十种水果，各写一个画法）', 40, H / 2 + 46);
+      g.font = '14px "PingFang SC","Microsoft YaHei",sans-serif';
+      g.fillStyle = '#8c8273';
+      g.fillText('不依赖任何图片素材和系统字体，任意尺寸、任意角度都清晰', 40, H / 2 + 72);
+
+      for (var j = 0; j < picks.length; j++) {
+        var cx = 90 + j * 178;
+        g.save();
+        g.translate(cx, H / 2 + 160);
+        Paint.fruit(g, picks[j], 42);
+        g.restore();
+        g.font = '13px "PingFang SC","Microsoft YaHei",sans-serif';
+        g.fillStyle = '#8c8273';
+        g.textAlign = 'center';
+        g.fillText(labels[j], cx, H / 2 + 232);
+      }
+    })();
+  </script>
+</body>
+</html>

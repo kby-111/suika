@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>水果画法预览</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 24px;
+      background: #f7efdc;
+      color: #2f2a22;
+      font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+    h1 { font-size: 18px; margin: 0 0 4px; }
+    p.tip { margin: 0 0 18px; font-size: 13px; color: #8c8273; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px;
+      max-width: 900px;
+    }
+    .cell {
+      background: #dcdcdc;
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+    .cell canvas { display: block; margin: 0 auto; }
+    .cell .name { font-size: 12px; margin-top: 6px; color: #4a4335; }
+  </style>
+</head>
+<body>
+  <h1>九种水果的画法预览</h1>
+  <p class="tip">这是给开发时看的：一眼确认每种水果画得对不对。游戏里它们会按真实半径和角度旋转。</p>
+  <div class="grid" id="grid"></div>
+
+  <script src="../config.js"></script>
+  <script src="../paint.js"></script>
+  <script>
+    (function () {
+      var grid = document.getElementById('grid');
+      var dpr = window.devicePixelRatio || 1;
+      var size = 130;
+
+      FRUITS.forEach(function (f, level) {
+        var cell = document.createElement('div');
+        cell.className = 'cell';
+
+        var c = document.createElement('canvas');
+        c.width = size * dpr;
+        c.height = size * dpr;
+        c.style.width = size + 'px';
+        c.style.height = size + 'px';
+        cell.appendChild(c);
+
+        var name = document.createElement('div');
+        name.className = 'name';
+        name.textContent = f.name + '（r=' + f.r + '）';
+        cell.appendChild(name);
+
+        grid.appendChild(cell);
+
+        var g = c.getContext('2d');
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        g.save();
+        g.translate(size / 2, size / 2);
+        // 大水果按真实比例缩小一点，小水果放大一点，保证每格都看得清
+        Paint.fruit(g, level, Math.max(22, f.r * 0.5));
+        g.restore();
+      });
+    })();
+  </script>
+</body>
+</html>
