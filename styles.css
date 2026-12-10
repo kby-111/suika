@@ -1,0 +1,277 @@
+﻿/* styles.css —— 只管外观：颜色、排版、布局 */
+
+:root {
+  /* 参照图二的配色：米色纸面 + 浅灰格 + 红虚线 */
+  --bg: #f7efdc;
+  --panel: #fffdf7;
+  --line: #e8dcc2;
+  --text: #2f2a22;
+  --muted: #8c8273;
+  --accent: #e4572e;
+
+  /* 游戏区的宽度：最宽 460、不超过屏幕宽、而且高度不能顶出窗口。
+     画布比例是 460:660，所以宽 = (可用高度) × 0.697。
+     最矮不低于 300（再小就点不准了，宁可让页面滚一下）。
+     HUD、画布、底部提示都用这一个值，宽度才对得齐。 */
+  --stage-w: min(760px, 100%, max(300px, calc((100vh - 110px) * 1)));
+}
+
+@supports (height: 100dvh) {
+  :root {
+  --stage-w: min(760px, 100%, max(300px, calc((100dvh - 110px) * 1)));
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: radial-gradient(circle at 50% 0%, #fffbf0 0%, var(--bg) 70%);
+  color: var(--text);
+  font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 12px 14px;
+}
+
+/* ---------- 顶部信息栏 ---------- */
+.hud {
+  width: var(--stage-w);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.hud-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 64px;
+}
+
+.hud-label {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+}
+
+.hud-item strong {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.hud-next {
+  margin-left: auto;
+  align-items: flex-end;
+}
+
+.next-fruit {
+  display: block;
+  width: 44px;
+  height: 44px;
+}
+
+/* ---------- 画布 ----------
+   宽度同时受三件事限制：最宽 460、不超过屏幕宽、高度不能顶出窗口。
+   最后一条是关键：以前只限宽，笔记本屏幕一矮，罐子底部就被挤出可视区。 */
+.stage {
+  position: relative;
+  width: var(--stage-w);
+  aspect-ratio: 1 / 1;
+  /* 画布本身只有圆里那一块有颜色，外面留透明，让纸面透过来 */
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  overflow: visible;
+}
+
+#game {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;   /* 手机上拖动不要连带滚动页面 */
+  cursor: pointer;
+  /* 圆盘投在纸面上的影子（canvas 外面是透明的，所以用 drop-shadow 而不是 box-shadow） */
+  filter: drop-shadow(0 14px 28px rgba(120, 100, 60, 0.22));
+}
+
+/* 窗口很矮时别把顶部挤出可视区（居中布局在内容超高时会把两头都顶出去） */
+@media (max-height: 640px) {
+  .app {
+    justify-content: flex-start;
+  }
+}
+
+/* ---------- 音效开关 ---------- */
+.sound-btn {
+  margin-left: 6px;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--text);
+  background: #fffdf7;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.sound-btn:hover { filter: brightness(1.18); }
+
+/* ---------- 开场引导 ---------- */
+.intro {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 28px 24px;
+  text-align: center;
+  background: rgba(250, 244, 230, 0.94);
+  backdrop-filter: blur(4px);
+  transition: opacity 0.25s ease;
+  border-radius: 50%;   /* 罐子是圆的，遮罩也得是圆的 */
+}
+
+.intro.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.intro-title {
+  margin: 0;
+  font-size: 30px;
+  letter-spacing: 0.08em;
+}
+
+.intro-text {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 1.9;
+  color: var(--text);
+}
+
+.intro-sub {
+  margin: 0 0 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.intro-btn {
+  width: auto;
+  padding: 12px 42px;
+}
+
+/* ---------- 结束浮层 ---------- */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(247, 239, 220, 0.86);
+  backdrop-filter: blur(3px);
+  border-radius: 50%;
+}
+
+.overlay.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.card {
+  width: 76%;
+  max-width: 300px;
+  padding: 22px 20px;
+  text-align: center;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 12px 30px rgba(120, 100, 60, 0.22);
+}
+
+.card h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+
+.card-score {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.card-score strong {
+  color: var(--accent);
+  font-size: 26px;
+  font-variant-numeric: tabular-nums;
+}
+
+.card-hint {
+  margin: 6px 0 18px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.card-fruit {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.card-fruit-icon {
+  font-size: 26px;
+  vertical-align: middle;
+}
+
+.btn {
+  width: 100%;
+  padding: 12px 16px;
+  font: inherit;
+  font-weight: 600;
+  color: #3a2410;
+  background: linear-gradient(180deg, #ffc46b, #f5a53a);
+  border: none;
+  border-radius: 11px;
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.btn:hover { filter: brightness(1.06); }
+.btn:active { transform: translateY(1px) scale(0.995); }
+
+/* ---------- 出错提示 ---------- */
+.error-banner {
+  width: var(--stage-w);
+  margin: 0;
+  padding: 10px 14px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #ffd9dd;
+  background: #3a1a22;
+  border: 1px solid #7a2b38;
+  border-radius: 10px;
+  white-space: pre-wrap;
+}
+
+.error-banner.is-hidden {
+  display: none;
+}
